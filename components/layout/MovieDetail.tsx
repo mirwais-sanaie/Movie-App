@@ -109,25 +109,10 @@ export default function MovieDetail({
     router.push(`/movie/?id=${movieId}&page=${newPage}`);
   };
 
-  const NAV_STACK_KEY = "app_nav_stack_v1";
   const handleBack = () => {
-    try {
-      const raw = sessionStorage.getItem(NAV_STACK_KEY);
-      const stack: string[] = raw ? JSON.parse(raw) : [];
-
-      if (stack.length >= 2) {
-        // previous page is second-last entry
-        const prev = stack[stack.length - 2];
-        // remove the last entry (current page)
-        stack.pop();
-        // update storage
-        sessionStorage.setItem(NAV_STACK_KEY, JSON.stringify(stack));
-        router.push(prev);
-      } else {
-        // nothing in stack -> fallback home
-        router.push("/");
-      }
-    } catch (e) {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
       router.push("/");
     }
   };
@@ -354,7 +339,7 @@ export default function MovieDetail({
               </div>
               <Button
                 size="lg"
-                onClick={() => router.back()}
+                onClick={handleBack}
                 className="bg-primary py-6 flex items-center cursor-pointer gap-2"
               >
                 <ArrowLeft className="w-4 h-4" /> Back
@@ -374,35 +359,46 @@ export default function MovieDetail({
           <span className="text-sm text-secondary-foreground mb-2">movies</span>
         </h1>
 
-        <div
-          className="
-             lg:m-10
-               grid
-               gap-3  
-               lg:gap-9         
-               sm:gap-6
-               grid-cols-2        
-               sm:grid-cols-3
-               md:grid-cols-4
-                2xl:grid-cols-5
-                3xl:grid-cols-6
-             "
-        >
-          {recError && <div>Error loading recommended movies.</div>}
-          {recLoading ? (
+        {recError && (
+          <div className="text-muted-foreground lg:m-10">Error loading recommended movies.</div>
+        )}
+        {!recError && recLoading && (
+          <div className="lg:m-10">
             <Spinner />
-          ) : (
-            recommendedMovies?.map((movie: Movie) => (
-              <MovieCard key={movie.id} movie={movie} />
-            ))
-          )}
-        </div>
-
-        <PageToggler
-          totalPages={totalPages}
-          page={Number(page)}
-          handlePageChange={handlePageChange}
-        />
+          </div>
+        )}
+        {!recError && !recLoading && (!recommendedMovies?.length || recommendedMovies.length === 0) && (
+          <p className="text-muted-foreground lg:m-10">
+            No recommendations available for this movie.
+          </p>
+        )}
+        {!recError && !recLoading && recommendedMovies && recommendedMovies.length > 0 && (
+          <>
+            <div
+              className="
+                 lg:m-10
+                   grid
+                   gap-3  
+                   lg:gap-9         
+                   sm:gap-6
+                   grid-cols-2        
+                   sm:grid-cols-3
+                   md:grid-cols-4
+                    2xl:grid-cols-5
+                    3xl:grid-cols-6
+                 "
+            >
+              {recommendedMovies.map((movie: Movie) => (
+                <MovieCard key={movie.id} movie={movie} />
+              ))}
+            </div>
+            <PageToggler
+              totalPages={totalPages}
+              page={Number(page)}
+              handlePageChange={handlePageChange}
+            />
+          </>
+        )}
       </div>
     </>
   );

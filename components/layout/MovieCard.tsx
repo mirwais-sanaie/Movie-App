@@ -32,8 +32,7 @@ export default function MovieCard({ movie }: { movie: Movie }) {
   const hasHalfStar = stars - fullStars >= 0.5;
 
   function handleMovieDetail() {
-    console.log(movieId);
-    router.replace(`/movie?id=${movieId}&page=1`);
+    router.push(`/movie?id=${movieId}&page=1`);
   }
 
   return (
